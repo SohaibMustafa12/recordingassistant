@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { isDiscordProviderEnabled, supabase } from "@/lib/supabase";
 
 const SERVER_KEY = "recassistant.current_server";
 
@@ -44,13 +44,22 @@ export async function logout() {
 }
 
 export async function loginWithDiscord() {
-  await supabase.auth.signInWithOAuth({
+  const enabled = await isDiscordProviderEnabled();
+  if (!enabled) {
+    throw new Error(
+      "Discord sign-in is disabled for this app's connected backend. The Discord provider must be enabled before you can sign in.",
+    );
+  }
+
+  const { error } = await supabase.auth.signInWithOAuth({
     provider: "discord",
     options: {
       scopes: "identify guilds",
       redirectTo: `${window.location.origin}/auth/callback`,
     },
   });
+
+  if (error) throw error;
 }
 
 // Function to invite the bot to the server

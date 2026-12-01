@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { supabase } from "@/lib/supabase";
-import { inviteBot } from "@/lib/auth";
+import { inviteBot, loginWithDiscord } from "@/lib/auth";
 import { User } from "@supabase/supabase-js";
 import { ShieldLogo } from "@/components/ShieldLogo";
 import { joinGuildByCode, provisionGuild } from "@/lib/guild-access.functions";
@@ -50,6 +50,7 @@ function LandingPage() {
   const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loginPending, setLoginPending] = useState(false);
   const [joinedServers, setJoinedServers] = useState<GuildMemberInfo[]>([]);
   const [joinCode, setJoinCode] = useState("");
   const [joining, setJoining] = useState(false);
@@ -130,28 +131,16 @@ function LandingPage() {
   };
 
   const handleLogin = async () => {
+    if (loginPending) return;
+    setLoginPending(true);
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "discord",
-        options: {
-          scopes: "identify guilds",
-          redirectTo: `${window.location.origin}/auth/callback`,
-        },
-      });
-      if (error) throw error;
+      await loginWithDiscord();
     } catch (err) {
       const raw = err instanceof Error ? err.message : String(err);
-      const isProviderDisabled =
-        /provider is not enabled/i.test(raw) || /validation_failed/i.test(raw);
-      if (isProviderDisabled) {
-        toast.error(
-          "Discord sign-in isn't enabled yet. An admin must enable the Discord provider in the backend Auth settings (Authentication → Providers → Discord), then paste this app's callback URL into Discord's OAuth2 redirects.",
-          { duration: 10000 },
-        );
-      } else {
-        toast.error(raw || "Failed to initiate Discord login");
-      }
+      toast.error(raw || "Failed to initiate Discord login", { duration: 10000 });
       console.error("Discord OAuth error:", err);
+    } finally {
+      setLoginPending(false);
     }
   };
 
@@ -310,10 +299,11 @@ function LandingPage() {
           ) : (
             <Button
               onClick={handleLogin}
+              disabled={loginPending}
               className="bg-[#5865F2] hover:bg-[#4752C4] font-semibold gap-2 shadow-glow text-white"
             >
               <Bot className="h-4 w-4" />
-              Sign in with Discord
+              {loginPending ? "Checking Discord sign-in..." : "Sign in with Discord"}
             </Button>
           )}
         </div>
@@ -354,9 +344,10 @@ function LandingPage() {
               <Button
                 size="lg"
                 onClick={handleLogin}
+                disabled={loginPending}
                 className="w-full sm:w-auto bg-[#5865F2] hover:bg-[#4752C4] text-white font-bold shadow-glow"
               >
-                Sign In to Platform
+                {loginPending ? "Checking Discord sign-in..." : "Sign In to Platform"}
                 <ChevronRight className="ml-1 h-4 w-4" />
               </Button>
             )}
@@ -378,11 +369,12 @@ function LandingPage() {
               </div>
               <Button
                 onClick={handleLogin}
+                disabled={loginPending}
                 size="lg"
                 className="w-full bg-[#5865F2] hover:bg-[#4752C4] text-white font-semibold gap-3 shadow-glow py-6"
               >
                 <Bot className="h-5 w-5" />
-                Sign in with Discord
+                {loginPending ? "Checking Discord sign-in..." : "Sign in with Discord"}
               </Button>
               <p className="text-[11px] text-muted-foreground/60 leading-relaxed">
                 By logging in, you agree to connect your Discord ID and public guild list to secure

@@ -27,8 +27,14 @@ async function readVerifiedSession() {
 
 async function resolveOAuthSession(setStatusMessage: (message: string) => void) {
   const url = new URL(window.location.href);
+  const oauthError = url.searchParams.get("error_description") ?? url.searchParams.get("error");
   const code = url.searchParams.get("code");
   let exchangeError: unknown = null;
+
+  if (oauthError) {
+    window.history.replaceState({}, document.title, url.pathname);
+    throw new Error(decodeURIComponent(oauthError.replaceAll("+", " ")));
+  }
 
   if (code) {
     window.history.replaceState({}, document.title, url.pathname);

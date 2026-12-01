@@ -17,3 +17,19 @@ export const supabase = createClient<Database>(url, key, {
     flowType: "pkce",
   },
 });
+
+export async function isDiscordProviderEnabled(): Promise<boolean> {
+  const response = await fetch(`${url}/auth/v1/settings`, {
+    headers: { apikey: key },
+  });
+
+  if (!response.ok) {
+    throw new Error("Unable to check Discord sign-in settings. Please try again.");
+  }
+
+  const settings = (await response.json()) as {
+    external?: { discord?: boolean };
+  };
+
+  return settings.external?.discord === true;
+}
