@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
@@ -26,9 +26,10 @@ export type Database = {
           owner_id: string
           prefix: string
           recording_channel_id: string | null
-          settings: Json
+          settings: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           announcement_channel_id?: string | null
           attendance_channel_id?: string | null
@@ -40,7 +41,7 @@ export type Database = {
           owner_id: string
           prefix?: string
           recording_channel_id?: string | null
-          settings?: Json
+          settings?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
@@ -54,7 +55,7 @@ export type Database = {
           owner_id?: string
           prefix?: string
           recording_channel_id?: string | null
-          settings?: Json
+          settings?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -70,6 +71,7 @@ export type Database = {
           role: string
           use_count: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -110,6 +112,7 @@ export type Database = {
           user_id: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           avatar?: string | null
           guild_id: string
